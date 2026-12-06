@@ -39,8 +39,9 @@ on purpose: the Chaquopy plugin runs Python at configuration time.
 Kotlin style comes from `.editorconfig`. ktfmt (`--kotlinlang-style --enable-editorconfig`,
 `max_line_length = 100`, trailing commas on multi-line lists) owns the layout and runs last in
 `mise run format`. ktlint checks the rest with `ktlint_code_style = android_studio`, so it agrees
-with Android Lint; its layout rules that fight ktfmt are disabled there. mise installs ktfmt as a
-bare jar, so it runs through `java -jar` (`vars.ktfmt` in `mise.toml`).
+with Android Lint; its layout rules that fight ktfmt are disabled there. ktfmt is a jar, which
+mise (2026.11.9 or newer, the `min_version` in `mise.toml`) installs behind a `ktfmt` wrapper
+that runs it with `java -jar`.
 
 ## Architecture
 

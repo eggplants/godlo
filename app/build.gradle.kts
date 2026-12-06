@@ -43,7 +43,7 @@ val gitVersionCode: Int =
 android {
     namespace = "io.github.eggplants.godlo"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
