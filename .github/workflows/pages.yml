@@ -6,8 +6,12 @@ on:
     branches: ["master"]
     paths:
       - README.md
-      - fastlane/metadata/android/en-US/images/**
+      - fastlane/metadata/android/**
+      - fdroid/metadata/**
       - .github/workflows/pages.yml
+  workflow_run:
+    workflows: [release]
+    types: [completed]
 
 concurrency:
   group: ${{ github.workflow }}
@@ -18,8 +22,9 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: pages
@@ -35,7 +40,6 @@ jobs:
           title="$(< fastlane/metadata/android/en-US/title.txt)"
           description="$(sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g' fastlane/metadata/android/en-US/short_description.txt)"
           body="$(gh api markdown -f mode=gfm -f context="$GITHUB_REPOSITORY" -F text=@README.md)"
-          # Links to repository files other than the images go to GitHub.
           body="$(sed -E 's#href="(LICENSE)"#href="https://github.com/'"$GITHUB_REPOSITORY"'/blob/master/\1"#g' <<< "$body")"
           cat > _site/index.html << EOF
           <!DOCTYPE html>
@@ -81,6 +85,76 @@ jobs:
           EOF
           grep -oE 'src="fastlane/[^"]+"' README.md | sed -E 's/^src="|"$//g' | sort -u |
             while read -r f; do install -D -m 644 "$f" "_site/$f"; done
+      - name: Install fdroidserver
+        run: pipx install 'fdroidserver==2.4.6'
+      - name: Download the latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || {
+            echo "::error::$tag is not v<versionName>-<versionCode>"
+            exit 1
+          }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          repo="$RUNNER_TEMP/fdroid/repo"
+          mkdir -p "$repo"
+          gh release download "$tag" --dir "$repo" --pattern 'godlo-*.apk' --pattern 'godlo-*.apk.sha256'
+          (cd "$repo" && sha256sum --check --strict ./*.sha256 && rm ./*.sha256)
+          touch -d "$(gh release view "$tag" --json publishedAt --jq .publishedAt)" "$repo"/*.apk
+      - name: Build the F-Droid repository
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          TAG: ${{ steps.release.outputs.tag }}
+          GODLO_KEYSTORE_BASE64: ${{ secrets.GODLO_KEYSTORE_BASE64 }}
+          GODLO_KEY_ALIAS: ${{ secrets.GODLO_KEY_ALIAS }}
+          GODLO_KEYSTORE_PASSWORD: ${{ secrets.GODLO_KEYSTORE_PASSWORD }}
+          GODLO_KEY_PASSWORD: ${{ secrets.GODLO_KEY_PASSWORD }}
+        run: |
+          [[ -n "$GODLO_KEYSTORE_BASE64" ]] || {
+            echo "::error::The GODLO_KEYSTORE_BASE64 secret is not set"
+            exit 1
+          }
+          appid=io.github.eggplants.godlo
+          work="$RUNNER_TEMP/fdroid"
+          echo "$GODLO_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          base="${BASE_URL%/}"
+          base="${base/#http:/https:}"
+          cat > "$work/config.yml" << EOF
+          repo_url: "$base/fdroid/repo"
+          repo_name: Godlo
+          repo_description: "Godlo, signed with the release key. Built from https://github.com/$GITHUB_REPOSITORY"
+          keystore: "$RUNNER_TEMP/release.jks"
+          repo_keyalias: {env: GODLO_KEY_ALIAS}
+          keystorepass: {env: GODLO_KEYSTORE_PASSWORD}
+          keypass: {env: GODLO_KEY_PASSWORD}
+          EOF
+          chmod 600 "$work/config.yml"
+          name="${TAG#v}"
+          code="${name##*-}"
+          name="${name%-*}"
+          mkdir -p "$work/metadata"
+          awk '/^(Builds|CurrentVersion|CurrentVersionCode):/ { skip = 1; next }
+               /^[^ #]/ { skip = 0 }
+               !skip' "fdroid/metadata/$appid.yml" > "$work/metadata/$appid.yml"
+          cat >> "$work/metadata/$appid.yml" << EOF
+          CurrentVersion: $name
+          CurrentVersionCode: $code
+          Builds:
+            - versionName: $name
+              versionCode: $code
+          EOF
+          mkdir -p "$work/build/$appid"
+          cp -r fastlane "$work/build/$appid/"
+          install -m 644 fastlane/metadata/android/en-US/images/icon.png "$work/icon.png"
+          (cd "$work" && fdroid update --use-date-from-apk)
+          mkdir -p _site/fdroid
+          cp -r "$work/repo" _site/fdroid/repo
+          rm -rf _site/fdroid/repo/status
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

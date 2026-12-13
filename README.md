@@ -57,6 +57,11 @@ An Android app that runs [yt-dlp], [gallery-dl] and [getjmanga] on the device, a
 - **Tool updates**: update [yt-dlp], [gallery-dl] and [getjmanga] in the app without a new APK.
 - English and Japanese UI, light and dark themes, and dynamic color.
 
+## Install with F-Droid
+
+1. Install [F-Droid](https://f-droid.org/en/docs/Get_F-Droid/)
+1. Add [Godlo Repo](https://fdroid.link/#https://egpl.dev/godlo/fdroid/repo?fingerprint=555D27A1550F3FA8D55EBF8285366B5F3CA7154B55E8FD3055C12F8E1BDD371) and install Godlo app
+
 ## Development
 
 [mise](https://mise.jdx.dev/) required.

@@ -142,6 +142,28 @@ builds the libwebp stubs and the Pillow libraries with the NDK (both `build.sh` 
 NDK's clang when `ANDROID_NDK_HOME` is set), and passes `-Pgodlo.noDirty`, because F-Droid edits the checkout and `-dirty` would change the versionName. Dependencies must
 stay free software: no Google Play services or Firebase (the license list is AboutLibraries).
 
+### Self-hosted F-Droid repository
+
+`.github/workflows/pages.yml` also publishes `fdroid/repo` on GitHub Pages (the site is on the
+custom domain `egpl.dev/godlo`). A Pages site is deployed whole, so the README and the repository
+are built in one job: a second workflow that deploys would overwrite the other's site. It runs on
+pushes to the files it reads (README, `fastlane/metadata/android/`, `fdroid/metadata/`) and when
+`release.yml` completes (`workflow_run`: `release.yml` creates the release with `GITHUB_TOKEN`,
+which starts no workflow, so there is no `release` trigger).
+
+- It downloads the latest release's APK (checked against its `.sha256`) and does not build one.
+  Only the latest, since each is 150 MB and a Pages site may not exceed 1 GB.
+- `fdroid update` (fdroidserver from PyPI with pipx, pinned in the workflow; no nix) signs the
+  index with the release key, the same `GODLO_KEYSTORE_*` secrets. The repository's fingerprint is
+  therefore the APK's certificate SHA-256 (`apksigner verify --print-certs`), which the README
+  shows. The passwords reach fdroid through `{env: ...}` in `config.yml`, never on disk.
+- The static fields come from `fdroid/metadata/*.yml`, the recipe for fdroiddata, minus `Builds`
+  and `CurrentVersion*`, which are written from the tag. They must follow the APK: a
+  `CurrentVersionCode` below its versionCode makes F-Droid offer that APK as a beta only, and
+  `whatsNew` needs a `Builds` entry for it. The texts, screenshots and changelogs are fastlane's.
+- `repo_url` is forced to `https://`: `configure-pages` reports `http://` while the repository's
+  "Enforce HTTPS" is off, and the URL is baked into the signed index.
+
 ## Testing conventions
 
 JVM unit tests live in `app/src/test/java/io/github/eggplants/godlo/` and cover the pure logic
