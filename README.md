@@ -19,7 +19,7 @@
   alt="Get it on F-Droid"
   height="80" />
 ](
-  <https://fdroid.link/#https://egpl.dev/godlo/fdroid/repo?fingerprint=555D27A1550F3FA8D55EBF8285366B5F3CA7154B55E8FD3055C12F8E1BDD371>
+  <https://egpl.dev/godlo/fdroid/repo/>
 )
 
 An Android app that runs [yt-dlp], [gallery-dl] and [getjmanga] on the device, and lets you browse, read, watch and listen to what they saved.
