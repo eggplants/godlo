@@ -28,7 +28,14 @@ mise run test                          # ./gradlew test (JVM unit tests)
 mise run format                        # ktlint --format, then ktfmt
 mise run lint                          # ktlint + ktfmt check + Android Lint
 mise run ci                            # ktlint + ktfmt check, then ./gradlew lint test assembleDebug -- what CI runs
+mise run renovate-validate             # check .github/renovate.json
+mise run renovate-dry-run              # report what Renovate would raise, changing nothing
 ```
+
+Renovate (`.github/renovate.json`) raises the action digests, the tools in `mise.toml`, and the
+Gradle plugins, the libraries in `gradle/libs.versions.toml` and the wrapper once a month. It
+leaves a tool set to `latest` alone, so `mise.toml` names a version for each, and it leaves
+`python = "3.13"` as it is, for the reason below.
 
 The build needs a `python3.13` on the host, because Chaquopy pip-installs the packages at build
 time with the same minor version. `app/build.gradle.kts` falls back to mise's install directory
