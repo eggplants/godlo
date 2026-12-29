@@ -72,6 +72,7 @@ fun ConfigFile.refusal(path: List<PathStep>): Refusal? {
 /** Every setting in [tree] that [refusal] refuses, outermost first, with where it is. */
 fun ConfigFile.refusedIn(tree: JsonElement): List<Pair<List<PathStep>, Refusal>> {
     val found = mutableListOf<Pair<List<PathStep>, Refusal>>()
+
     fun walk(node: JsonElement, path: List<PathStep>) {
         val children =
             when (node) {

@@ -268,6 +268,7 @@ private fun PagedReader(
     onOpenAlbum: (File) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+
     fun spreadOf(page: Int) = spreads.indexOfFirst { page in it }.coerceAtLeast(0)
 
     // One extra page after the last spread, offering the next chapter.

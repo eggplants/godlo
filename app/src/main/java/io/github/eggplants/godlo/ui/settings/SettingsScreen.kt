@@ -101,6 +101,7 @@ fun SettingsScreen(
 ) {
     val settings by container.settings.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+
     fun update(transform: (AppSettings) -> AppSettings) {
         scope.launch { container.settings.update(transform) }
     }
