@@ -27,6 +27,24 @@
       "groupName": "gradle"
     },
     {
+      "description": "Mend's hosted Renovate gets HTTP 429 from Maven Central, and one failed lookup holds back every group in the repository: the Gradle dependencies are looked up on Google's mirror of Maven Central instead, next to Google's Maven repository.",
+      "matchManagers": ["gradle"],
+      "registryUrls": [
+        "https://dl.google.com/android/maven2/",
+        "https://maven-central.storage-download.googleapis.com/maven2/"
+      ]
+    },
+    {
+      "description": "The plugins also come from the Gradle Plugin Portal, as settings.gradle.kts says. The portal passes what it does not host on to Maven Central, so a plugin published only there is found on the mirror.",
+      "matchManagers": ["gradle"],
+      "matchDepTypes": ["plugin"],
+      "registryUrls": [
+        "https://dl.google.com/android/maven2/",
+        "https://maven-central.storage-download.googleapis.com/maven2/",
+        "https://plugins.gradle.org/m2/"
+      ]
+    },
+    {
       "description": "Chaquopy builds with a host python3.13, which app/build.gradle.kts also looks for in mise's installs/python/3.13: the version stays as mise.toml writes it.",
       "matchManagers": ["mise"],
       "matchDepNames": ["python"],
