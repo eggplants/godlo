@@ -4,7 +4,7 @@ min_version = "2026.11.9"
 [tools]
 "aqua:azu/dockerfile-pin" = "1.7.0"
 claude = "2.1.358"
-java = "temurin-21"
+java = "temurin-25"
 node = "26.15.1" # [skip ci]
 # https://github.com/yarnpkg/berry/issues/7182
 "npm:renovate" = { version = "45.52.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] } # [skip ci]
