@@ -136,7 +136,7 @@ publish anything. Pushing a `v<versionName>-<versionCode>` tag also runs
 Release. The key comes from the secrets `GODLO_KEYSTORE_BASE64`, `GODLO_KEYSTORE_PASSWORD`,
 `GODLO_KEY_ALIAS` and `GODLO_KEY_PASSWORD`; locally, a release build is signed only when the
 `GODLO_KEYSTORE_FILE` (and the other `GODLO_*`) environment variables are set. Actions are
-pinned to full commit SHAs (`mise run pin`).
+pinned to full commit SHAs (`pinact run`).
 
 ### F-Droid
 
