@@ -7,7 +7,7 @@ claude = "2.1.358"
 java = "temurin-21"
 node = "26.15.1" # [skip ci]
 # https://github.com/yarnpkg/berry/issues/7182
-"npm:renovate" = { version = "45.52.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] } # [skip ci]
+"npm:renovate" = { version = "45.52.1", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] } # [skip ci]
 python = "3.13"
 ktlint = "2.0.0"
 # A jar: mise puts a `ktfmt` wrapper that runs it with `java -jar` on PATH.
